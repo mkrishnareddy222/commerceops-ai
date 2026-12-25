@@ -1,0 +1,41 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/htmlcov/
+backend/*.db
+backend/*.sqlite*
+**/__pycache__/
+*.py[cod]
+
+# React and Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Logs and local state
+*.log
+.pytest_cache/
+.cache/
+.chroma/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker and deployment artifacts
+docker-compose.override.yml
+.aws-sam/

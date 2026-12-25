@@ -1,0 +1,38 @@
+{
+  "family": "commerceops-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/commerceops-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/commerceops-ecs-task",
+  "containerDefinitions": [
+    {
+      "name": "worker",
+      "image": "<WORKER_IMAGE>",
+      "essential": true,
+      "environment": [
+        { "name": "APP_ENV",           "value": "production" },
+        { "name": "LANGSMITH_TRACING", "value": "true" },
+        { "name": "LANGSMITH_PROJECT", "value": "commerceops-ai" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_URL",             "valueFrom": "/commerceops/DATABASE_URL" },
+        { "name": "REDIS_URL",                "valueFrom": "/commerceops/REDIS_URL" },
+        { "name": "JWT_SECRET",               "valueFrom": "/commerceops/JWT_SECRET" },
+        { "name": "APP_SECRET",               "valueFrom": "/commerceops/APP_SECRET" },
+        { "name": "CREDENTIAL_MASTER_KEY_ID", "valueFrom": "/commerceops/CREDENTIAL_MASTER_KEY_ID" },
+        { "name": "LANGSMITH_API_KEY",        "valueFrom": "/commerceops/LANGSMITH_API_KEY" },
+        { "name": "PHOENIX_COLLECTOR_ENDPOINT", "valueFrom": "/commerceops/PHOENIX_COLLECTOR_ENDPOINT" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/commerceops/worker",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "worker"
+        }
+      }
+    }
+  ]
+}

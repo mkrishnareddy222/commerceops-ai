@@ -1,0 +1,178 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d16" for="edge" attr.name="unit_price_cents" attr.type="long" />
+  <key id="d15" for="edge" attr.name="quantity" attr.type="long" />
+  <key id="d14" for="edge" attr.name="type" attr.type="string" />
+  <key id="d13" for="node" attr.name="active" attr.type="string" />
+  <key id="d12" for="node" attr.name="document_type" attr.type="string" />
+  <key id="d11" for="node" attr.name="title" attr.type="string" />
+  <key id="d10" for="node" attr.name="subject" attr.type="string" />
+  <key id="d9" for="node" attr.name="refund_cents" attr.type="long" />
+  <key id="d8" for="node" attr.name="reason" attr.type="string" />
+  <key id="d7" for="node" attr.name="total_cents" attr.type="long" />
+  <key id="d6" for="node" attr.name="approval_status" attr.type="string" />
+  <key id="d5" for="node" attr.name="status" attr.type="string" />
+  <key id="d4" for="node" attr.name="category" attr.type="string" />
+  <key id="d3" for="node" attr.name="sku" attr.type="string" />
+  <key id="d2" for="node" attr.name="segment" attr.type="string" />
+  <key id="d1" for="node" attr.name="name" attr.type="string" />
+  <key id="d0" for="node" attr.name="type" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="customer:CUST-1001">
+      <data key="d0">customer</data>
+      <data key="d1">Maya Chen</data>
+      <data key="d2">outdoor</data>
+    </node>
+    <node id="customer:CUST-1002">
+      <data key="d0">customer</data>
+      <data key="d1">Jordan Williams</data>
+      <data key="d2">apparel</data>
+    </node>
+    <node id="customer:CUST-1003">
+      <data key="d0">customer</data>
+      <data key="d1">Priya Shah</data>
+      <data key="d2">hiking</data>
+    </node>
+    <node id="product:PROD-ALPINE-JACKET">
+      <data key="d0">product</data>
+      <data key="d1">Alpine Shell Jacket</data>
+      <data key="d3">NP-APP-1001</data>
+      <data key="d4">apparel</data>
+    </node>
+    <node id="product:PROD-TRAIL-BOOT">
+      <data key="d0">product</data>
+      <data key="d1">Trail Pro Boot</data>
+      <data key="d3">NP-FTW-2002</data>
+      <data key="d4">footwear</data>
+    </node>
+    <node id="product:PROD-DAYPACK">
+      <data key="d0">product</data>
+      <data key="d1">North Peak Daypack</data>
+      <data key="d3">NP-GEAR-3003</data>
+      <data key="d4">gear</data>
+    </node>
+    <node id="order:ORD-1001">
+      <data key="d0">order</data>
+      <data key="d5">shipped</data>
+      <data key="d6">pending</data>
+      <data key="d7">24900</data>
+    </node>
+    <node id="order:ORD-1002">
+      <data key="d0">order</data>
+      <data key="d5">processing</data>
+      <data key="d6">not_required</data>
+      <data key="d7">37800</data>
+    </node>
+    <node id="order:ORD-1003">
+      <data key="d0">order</data>
+      <data key="d5">delivered</data>
+      <data key="d6">not_required</data>
+      <data key="d7">31800</data>
+    </node>
+    <node id="return:RET-1001">
+      <data key="d0">return</data>
+      <data key="d5">pending</data>
+      <data key="d8">wrong size</data>
+      <data key="d9">18900</data>
+    </node>
+    <node id="return:RET-1002">
+      <data key="d0">return</data>
+      <data key="d5">approved</data>
+      <data key="d8">not needed</data>
+      <data key="d9">24900</data>
+    </node>
+    <node id="ticket:TKT-1001">
+      <data key="d0">ticket</data>
+      <data key="d10">Delivery status</data>
+      <data key="d5">resolved</data>
+    </node>
+    <node id="ticket:TKT-1002">
+      <data key="d0">ticket</data>
+      <data key="d10">Size exchange</data>
+      <data key="d5">open</data>
+    </node>
+    <node id="policy:POL-RETURN">
+      <data key="d0">policy</data>
+      <data key="d11">NorthPeak Return Policy</data>
+      <data key="d12">return</data>
+      <data key="d13">True</data>
+    </node>
+    <node id="policy:POL-REFUND">
+      <data key="d0">policy</data>
+      <data key="d11">NorthPeak Refund Policy</data>
+      <data key="d12">refund</data>
+      <data key="d13">True</data>
+    </node>
+    <node id="policy:POL-SUPPORT">
+      <data key="d0">policy</data>
+      <data key="d11">NorthPeak Support Policy</data>
+      <data key="d12">support</data>
+      <data key="d13">True</data>
+    </node>
+    <edge source="customer:CUST-1001" target="order:ORD-1001">
+      <data key="d14">placed</data>
+    </edge>
+    <edge source="customer:CUST-1001" target="ticket:TKT-1001">
+      <data key="d14">owns</data>
+    </edge>
+    <edge source="customer:CUST-1002" target="order:ORD-1002">
+      <data key="d14">placed</data>
+    </edge>
+    <edge source="customer:CUST-1003" target="order:ORD-1003">
+      <data key="d14">placed</data>
+    </edge>
+    <edge source="customer:CUST-1003" target="ticket:TKT-1002">
+      <data key="d14">owns</data>
+    </edge>
+    <edge source="order:ORD-1001" target="product:PROD-ALPINE-JACKET">
+      <data key="d14">contains</data>
+      <data key="d15">1</data>
+      <data key="d16">24900</data>
+    </edge>
+    <edge source="order:ORD-1001" target="return:RET-1002">
+      <data key="d14">has_return</data>
+    </edge>
+    <edge source="order:ORD-1001" target="ticket:TKT-1001">
+      <data key="d14">related_to</data>
+    </edge>
+    <edge source="order:ORD-1002" target="product:PROD-TRAIL-BOOT">
+      <data key="d14">contains</data>
+      <data key="d15">2</data>
+      <data key="d16">18900</data>
+    </edge>
+    <edge source="order:ORD-1003" target="product:PROD-DAYPACK">
+      <data key="d14">contains</data>
+      <data key="d15">1</data>
+      <data key="d16">12900</data>
+    </edge>
+    <edge source="order:ORD-1003" target="product:PROD-TRAIL-BOOT">
+      <data key="d14">contains</data>
+      <data key="d15">1</data>
+      <data key="d16">18900</data>
+    </edge>
+    <edge source="order:ORD-1003" target="return:RET-1001">
+      <data key="d14">has_return</data>
+    </edge>
+    <edge source="order:ORD-1003" target="ticket:TKT-1002">
+      <data key="d14">related_to</data>
+    </edge>
+    <edge source="return:RET-1001" target="policy:POL-RETURN">
+      <data key="d14">governed_by</data>
+    </edge>
+    <edge source="return:RET-1001" target="policy:POL-REFUND">
+      <data key="d14">governed_by</data>
+    </edge>
+    <edge source="return:RET-1002" target="policy:POL-RETURN">
+      <data key="d14">governed_by</data>
+    </edge>
+    <edge source="return:RET-1002" target="policy:POL-REFUND">
+      <data key="d14">governed_by</data>
+    </edge>
+    <edge source="ticket:TKT-1001" target="policy:POL-SUPPORT">
+      <data key="d14">governed_by</data>
+    </edge>
+    <edge source="ticket:TKT-1002" target="policy:POL-SUPPORT">
+      <data key="d14">governed_by</data>
+    </edge>
+  </graph>
+</graphml>

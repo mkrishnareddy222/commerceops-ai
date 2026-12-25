@@ -1,0 +1,449 @@
+// =============================================================================
+// CommerceOps AI – Gradle build file
+//
+// This project uses Python (FastAPI) and Node (React/Vite).
+// Gradle acts as a unified task runner that orchestrates:
+//   Python lint + tests, Node lint + build, Docker image builds,
+//   container lifecycle, and combined workflows.
+//
+// Prerequisites: Docker Desktop, Python 3.12+, Node.js 22+
+// Java 17+ is required only for Gradle itself.
+//
+// Quick reference:
+//   ./gradlew tasks              – list all available tasks
+//   ./gradlew build              – lint + test + frontend build (no Docker)
+//   ./gradlew dockerBuild        – build all 3 Docker images
+//   ./gradlew up                 – start the full stack
+//   ./gradlew down               – stop all containers
+//   ./gradlew restart            – down + up
+//   ./gradlew fresh              – clean build + rebuild images + up
+//   ./gradlew logs               – follow all container logs
+//   ./gradlew status             – show container status
+//   ./gradlew test               – Python pytest only
+//   ./gradlew lint               – Python ruff only
+//   ./gradlew frontendBuild      – npm ci + build
+// =============================================================================
+
+plugins {
+    id 'base'
+}
+
+// ── OS detection ──────────────────────────────────────────────────
+def isWindows = System.getProperty('os.name').toLowerCase().contains('windows')
+def shell     = isWindows ? ['cmd', '/c']     : ['bash', '-c']
+def python    = isWindows ? 'python'           : 'python3'
+def npm       = isWindows ? 'npm.cmd'          : 'npm'
+def gradleDir = projectDir
+
+// Helper: run a command and stream output
+def runCmd = { List<String> cmd, File dir ->
+    exec {
+        commandLine cmd
+        workingDir dir
+        standardOutput = System.out
+        errorOutput    = System.err
+    }
+}
+
+// ── Group labels ──────────────────────────────────────────────────
+def GROUP_PYTHON  = 'Python'
+def GROUP_NODE    = 'Node / Frontend'
+def GROUP_DOCKER  = 'Docker'
+def GROUP_COMPOSE = 'Docker Compose'
+def GROUP_CI      = 'CI Pipeline'
+
+// =============================================================================
+// PYTHON TASKS
+// =============================================================================
+
+task pythonLint {
+    group       = GROUP_PYTHON
+    description = 'Run ruff lint check on backend/app, backend/tests, backend/scripts'
+    doLast {
+        runCmd(
+            [python, '-m', 'ruff', 'check', 'app', 'tests', 'scripts'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+task pythonTest {
+    group       = GROUP_PYTHON
+    description = 'Run pytest on backend/tests'
+    dependsOn   pythonLint
+    doLast {
+        runCmd(
+            [python, '-m', 'pytest', 'tests', '-q', '--tb=short'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+// Alias
+task test {
+    group       = GROUP_PYTHON
+    description = 'Alias for pythonTest'
+    dependsOn   pythonTest
+}
+
+task lint {
+    group       = GROUP_PYTHON
+    description = 'Alias for pythonLint'
+    dependsOn   pythonLint
+}
+
+task pythonInstall {
+    group       = GROUP_PYTHON
+    description = 'Install Python dependencies into backend/.venv'
+    doLast {
+        // Create venv if it does not exist
+        def venvDir = file("$projectDir/backend/.venv")
+        if (!venvDir.exists()) {
+            runCmd([python, '-m', 'venv', '.venv'], file("$projectDir/backend"))
+        }
+        def pip = isWindows
+            ? "$projectDir/backend/.venv/Scripts/pip.exe"
+            : "$projectDir/backend/.venv/bin/pip"
+        runCmd(
+            [pip, 'install', '--upgrade', 'pip'],
+            file("$projectDir/backend")
+        )
+        runCmd(
+            [pip, 'install', '-r', 'requirements.txt'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+task seed {
+    group       = GROUP_PYTHON
+    description = 'Seed the local database with deterministic NorthPeak data'
+    doLast {
+        runCmd(
+            [python, 'scripts/seed_data.py'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+task buildRag {
+    group       = GROUP_PYTHON
+    description = 'Rebuild the Chroma RAG index from data/policies'
+    doLast {
+        runCmd(
+            [python, 'scripts/build_rag.py'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+task buildGraph {
+    group       = GROUP_PYTHON
+    description = 'Rebuild the NetworkX GraphRAG asset from the seeded database'
+    doLast {
+        runCmd(
+            [python, 'scripts/build_graph.py'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+task preflight {
+    group       = GROUP_PYTHON
+    description = 'Run pre-flight checks (DB counts, RAG index, graph)'
+    doLast {
+        runCmd(
+            [python, 'scripts/preflight.py'],
+            file("$projectDir/backend")
+        )
+    }
+}
+
+// =============================================================================
+// NODE / FRONTEND TASKS
+// =============================================================================
+
+task npmInstall {
+    group       = GROUP_NODE
+    description = 'Install frontend npm dependencies (npm ci)'
+    doLast {
+        runCmd([npm, 'ci', '--ignore-scripts'], file("$projectDir/frontend"))
+    }
+}
+
+task frontendLint {
+    group       = GROUP_NODE
+    description = 'Run ESLint on the frontend source'
+    dependsOn   npmInstall
+    doLast {
+        runCmd([npm, 'run', 'lint'], file("$projectDir/frontend"))
+    }
+}
+
+task frontendBuild {
+    group       = GROUP_NODE
+    description = 'Build the React production bundle (dist/)'
+    dependsOn   frontendLint
+    doLast {
+        exec {
+            commandLine npm, 'run', 'build'
+            workingDir   file("$projectDir/frontend")
+            environment  'VITE_API_BASE_URL', 'http://localhost:8000'
+            standardOutput = System.out
+            errorOutput    = System.err
+        }
+    }
+}
+
+// =============================================================================
+// DOCKER IMAGE BUILD TASKS
+// =============================================================================
+
+task dockerBuildBackend {
+    group       = GROUP_DOCKER
+    description = 'Build the commerceops-ai-backend Docker image'
+    doLast {
+        runCmd(
+            ['docker', 'compose', 'build', 'backend'],
+            gradleDir
+        )
+    }
+}
+
+task dockerBuildWorker {
+    group       = GROUP_DOCKER
+    description = 'Build the commerceops-ai-worker Docker image'
+    doLast {
+        runCmd(
+            ['docker', 'compose', 'build', 'worker'],
+            gradleDir
+        )
+    }
+}
+
+task dockerBuildFrontend {
+    group       = GROUP_DOCKER
+    description = 'Build the commerceops-ai-frontend Docker image'
+    doLast {
+        runCmd(
+            ['docker', 'compose', 'build', 'frontend'],
+            gradleDir
+        )
+    }
+}
+
+task dockerBuild {
+    group       = GROUP_DOCKER
+    description = 'Build all three Docker images (backend, worker, frontend)'
+    dependsOn   dockerBuildBackend, dockerBuildWorker, dockerBuildFrontend
+    doLast {
+        println ''
+        println '── Built images ──────────────────────────────────────'
+        exec {
+            commandLine 'docker', 'images',
+                '--format', 'table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}\\t{{.CreatedSince}}'
+            standardOutput = System.out
+        }
+    }
+}
+
+task dockerBuildFresh {
+    group       = GROUP_DOCKER
+    description = 'Build all three images with --no-cache (clean rebuild)'
+    doLast {
+        runCmd(['docker', 'compose', 'build', '--no-cache'], gradleDir)
+    }
+}
+
+task dockerPull {
+    group       = GROUP_DOCKER
+    description = 'Pull dependency images (redis, prometheus, grafana, phoenix)'
+    doLast {
+        runCmd(
+            ['docker', 'compose', 'pull', 'redis', 'prometheus', 'grafana', 'phoenix'],
+            gradleDir
+        )
+    }
+}
+
+task dockerImages {
+    group       = GROUP_DOCKER
+    description = 'List all Docker images for this project'
+    doLast {
+        exec {
+            commandLine 'docker', 'images',
+                '--format', 'table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}\\t{{.CreatedSince}}'
+            standardOutput = System.out
+        }
+    }
+}
+
+// =============================================================================
+// DOCKER COMPOSE TASKS
+// =============================================================================
+
+task up {
+    group       = GROUP_COMPOSE
+    description = 'Start all containers (docker compose up -d)'
+    dependsOn   dockerBuild, dockerPull
+    doLast {
+        // Start in dependency order
+        runCmd(['docker', 'compose', 'up', '-d', 'redis', 'phoenix'],     gradleDir)
+        runCmd(['docker', 'compose', 'up', '-d', 'backend'],               gradleDir)
+        println '[Gradle] Waiting 45s for backend health check …'
+        Thread.sleep(45_000)
+        runCmd(['docker', 'compose', 'up', '-d',
+                'worker', 'frontend', 'prometheus', 'grafana'],            gradleDir)
+        println '[Gradle] Waiting 20s for remaining services …'
+        Thread.sleep(20_000)
+        runCmd(['docker', 'compose', 'ps'],                                gradleDir)
+        printUrls()
+    }
+}
+
+task down {
+    group       = GROUP_COMPOSE
+    description = 'Stop all containers (docker compose down)'
+    doLast {
+        runCmd(['docker', 'compose', 'down', '--remove-orphans'], gradleDir)
+    }
+}
+
+task downVolumes {
+    group       = GROUP_COMPOSE
+    description = 'Stop all containers and delete all volumes (full reset)'
+    doLast {
+        runCmd(['docker', 'compose', 'down', '-v', '--remove-orphans'], gradleDir)
+    }
+}
+
+task restart {
+    group       = GROUP_COMPOSE
+    description = 'Stop then start all containers'
+    doFirst {
+        runCmd(['docker', 'compose', 'down', '--remove-orphans'], gradleDir)
+    }
+    dependsOn   up
+}
+
+task status {
+    group       = GROUP_COMPOSE
+    description = 'Show current container status'
+    doLast {
+        runCmd(['docker', 'compose', 'ps'], gradleDir)
+    }
+}
+
+task logs {
+    group       = GROUP_COMPOSE
+    description = 'Follow live logs for all containers (Ctrl+C to stop)'
+    doLast {
+        runCmd(['docker', 'compose', 'logs', '-f'], gradleDir)
+    }
+}
+
+task logsBackend {
+    group       = GROUP_COMPOSE
+    description = 'Follow live logs for the backend container'
+    doLast {
+        runCmd(['docker', 'compose', 'logs', '-f', 'backend'], gradleDir)
+    }
+}
+
+task validateCompose {
+    group       = GROUP_COMPOSE
+    description = 'Validate compose.yaml syntax'
+    doLast {
+        runCmd(['docker', 'compose', 'config', '--quiet'], gradleDir)
+        println '[Gradle] compose.yaml is valid'
+    }
+}
+
+// =============================================================================
+// COMBINED PIPELINE TASKS
+// =============================================================================
+
+task build {
+    group       = GROUP_CI
+    description = 'Lint + test + frontend build (no Docker)'
+    dependsOn   pythonLint, pythonTest, frontendBuild
+    doLast {
+        println '[Gradle] Full non-Docker build complete'
+    }
+}
+
+task fresh {
+    group       = GROUP_CI
+    description = 'Clean + fresh Docker build + start all containers'
+    dependsOn   clean, dockerBuildFresh, dockerPull
+    doLast {
+        runCmd(['docker', 'compose', 'up', '-d', 'redis', 'phoenix'],     gradleDir)
+        runCmd(['docker', 'compose', 'up', '-d', 'backend'],               gradleDir)
+        println '[Gradle] Waiting 60s for backend (first-boot seed) …'
+        Thread.sleep(60_000)
+        runCmd(['docker', 'compose', 'up', '-d',
+                'worker', 'frontend', 'prometheus', 'grafana'],            gradleDir)
+        Thread.sleep(20_000)
+        runCmd(['docker', 'compose', 'ps'],                                gradleDir)
+        printUrls()
+    }
+}
+
+task ciPipeline {
+    group       = GROUP_CI
+    description = 'Full CI pipeline: lint → test → frontend build → Docker validate → Docker build'
+    dependsOn   pythonLint, pythonTest, frontendBuild, validateCompose, dockerBuild
+    doLast {
+        println '[Gradle] CI pipeline complete'
+    }
+}
+
+// ── Clean task override ───────────────────────────────────────────
+clean {
+    group       = GROUP_CI
+    description = 'Remove frontend dist/ and Python cache files'
+    delete fileTree("$projectDir/frontend/dist")
+    delete fileTree("$projectDir/backend") {
+        include '**/__pycache__/**'
+        include '**/*.pyc'
+        include '**/.ruff_cache/**'
+        include '**/.pytest_cache/**'
+    }
+    doLast {
+        println '[Gradle] Clean complete'
+    }
+}
+
+// =============================================================================
+// HELPERS
+// =============================================================================
+
+def printUrls() {
+    println ''
+    println '══════════════════════════════════════════════════════'
+    println '  CommerceOps AI is running'
+    println '══════════════════════════════════════════════════════'
+    println '  Service              URL'
+    println '  ─────────────────────────────────────────────────'
+    println '  React frontend       http://localhost:5173'
+    println '  FastAPI backend      http://localhost:8000'
+    println '  API docs (Swagger)   http://localhost:8000/docs'
+    println '  Health check         http://localhost:8000/health'
+    println '  Metrics              http://localhost:8000/metrics'
+    println '  Prometheus           http://localhost:9090'
+    println '  Grafana              http://localhost:3000  (admin / admin)'
+    println '  Phoenix traces       http://localhost:6006'
+    println ''
+    println '  Demo accounts'
+    println '  ─────────────────────────────────────────────────'
+    println '  Employee:  employee@northpeak.local / DemoPassword!123'
+    println '  Approver:  approver@northpeak.local / DemoPassword!123'
+    println ''
+    println '  Commands'
+    println '  ─────────────────────────────────────────────────'
+    println '  Follow logs:   ./gradlew logs'
+    println '  Stop stack:    ./gradlew down'
+    println '  Full reset:    ./gradlew downVolumes'
+    println '══════════════════════════════════════════════════════'
+    println ''
+}

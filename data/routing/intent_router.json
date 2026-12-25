@@ -1,0 +1,19 @@
+{
+  "training_file": "C:\\sourcecode\\AI-Edureka\\Capstone\\data\\routing\\intent_training.json",
+  "intents": [
+    "support",
+    "knowledge",
+    "analytics",
+    "market_intelligence",
+    "blocked"
+  ],
+  "example_counts": {
+    "support": 9,
+    "knowledge": 7,
+    "analytics": 7,
+    "market_intelligence": 7,
+    "blocked": 7
+  },
+  "classifier": "deterministic-keyword-and-token-overlap",
+  "confidence_threshold": 0.45
+}

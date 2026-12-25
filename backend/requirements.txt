@@ -1,0 +1,27 @@
+# Core dependencies will be added incrementally during implementation.
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic-settings
+sqlalchemy
+redis
+httpx
+pytest
+pytest-asyncio
+ruff
+passlib[argon2]
+PyJWT
+email-validator
+cryptography
+chromadb
+networkx
+langgraph
+langchain-core
+mcp
+
+# Optional safety integrations. The guardrail services fall back to
+# deterministic rule-based behavior when these are not installed.
+# nemoguardrails
+# presidio-analyzer
+# presidio-anonymizer
+# guardrails-ai

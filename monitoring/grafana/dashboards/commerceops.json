@@ -1,0 +1,165 @@
+{
+  "__inputs": [],
+  "__requires": [
+    { "type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.0.0" },
+    { "type": "datasource", "id": "prometheus", "name": "Prometheus", "version": "1.0.0" }
+  ],
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_requests_total[1m])",
+          "legendFormat": "{{method}} {{endpoint}} {{status_code}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Request Duration p95 (s)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(commerceops_request_duration_seconds_bucket[5m]))",
+          "legendFormat": "p95 {{endpoint}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Queue Depth",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 8, "w": 6, "h": 4 },
+      "targets": [
+        { "expr": "commerceops_queue_depth", "legendFormat": "depth" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Worker Jobs (rate/min)",
+      "type": "timeseries",
+      "gridPos": { "x": 6, "y": 8, "w": 10, "h": 4 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_worker_jobs_total[1m])",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Guardrail Events (rate/min)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_guardrail_events_total[1m])",
+          "legendFormat": "{{event_type}} ({{backend}})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Approval Wait Time p95 (s)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(commerceops_approval_wait_seconds_bucket[5m]))",
+          "legendFormat": "p95 approval wait"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Approval Decisions",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "increase(commerceops_approval_decisions_total[5m])",
+          "legendFormat": "{{decision}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "LLM Calls by Provider/Model",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_llm_calls_total[1m])",
+          "legendFormat": "{{provider}} / {{model}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Provider Errors",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 26, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_provider_errors_total[1m])",
+          "legendFormat": "{{provider}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "MCP Tool Calls",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 26, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_mcp_calls_total[1m])",
+          "legendFormat": "{{tool_name}} {{action}} allowed={{allowed}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Retrieval Duration p95 (s)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 32, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, rate(commerceops_retrieval_duration_seconds_bucket[5m]))",
+          "legendFormat": "{{retriever}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Routing Decisions",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 32, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "expr": "rate(commerceops_routing_decisions_total[1m])",
+          "legendFormat": "{{route}} ({{confidence_band}})"
+        }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "tags": ["commerceops", "ai"],
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "CommerceOps AI Operations",
+  "uid": "commerceops-ops",
+  "version": 1
+}

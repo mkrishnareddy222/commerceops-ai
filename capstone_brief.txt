@@ -1,0 +1,286 @@
+ 
+1 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+  
+ 
+ 
+ 
+  
+ 
+ 
+ 
+Advanced Certification in Agentic AI 
+Engineering 
+Capstone Project Brief 
+ 
+ 
+ 
+ 
+ 
+ 
+2 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+Capstone Project: CommerceOps AI  
+Business Problem 
+NorthPeak Retail is a direct-to-consumer apparel and outdoor-gear company whose 
+support, merchandising, operations, and engineering teams work across separate 
+order systems, policy documents, reports, approval queues, and manual research 
+workflows. A previous FAQ-style assistant exposed internal SKU cost information 
+during a red-team exercise, creating a need for a useful but governed internal AI 
+workspace. 
+Scenario 
+Employee requests range from order lookups and refunds to policy questions, 
+merchandising analysis, and market research. A single monolithic prompt is difficult 
+to control, evaluate, and maintain. NorthPeak therefore needs an orchestrated 
+agentic system that routes each request to the appropriate specialist capability 
+while protecting sensitive information and preserving workflow state. 
+• Operational requests must be classified and routed automatically through a 
+Supervisor. 
+• Sensitive or high-risk actions, such as refunds, must support role-aware human 
+approval. 
+• Answers must be grounded in approved enterprise data instead of unrestricted 
+model responses. 
+• The platform must record operational and AI observability data for monitoring 
+and review. 
+Your Task: Complete Project Implementation 
+Design, implement, and demonstrate a governed employee operations platform 
+that: 
+• Routes requests through a LangGraph Supervisor with checkpointed state. 
+• Invokes specialized support, knowledge, merchandising, and market-
+intelligence agents. 
+ 
+3 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+• Uses CrewAI and MCP tools for narrow operational access to order, catalog, and 
+ticket systems. 
+• Grounds answers with Chroma RAG and NetworkX GraphRAG. 
+• Applies input guardrails, PII redaction, output validation, and human-in-the-
+loop approval. 
+• Runs with FastAPI, Redis, a background worker, Streamlit, Docker Compose, 
+GitHub Actions, and hybrid deployment. 
+ 
+System Objectives 
+The complete system should achieve: 
+Governance: Route each request to a controlled specialist path with restricted tools 
+and approval points. 
+Grounding: Use enterprise policy, customer, product, order, and relationship data 
+through RAG and GraphRAG. 
+Safety: Block prompt injection, redact PII, validate outputs, and prevent sensitive 
+internal data exposure. 
+Responsiveness: Accept requests quickly and execute long-running workflows 
+asynchronously through Redis and a worker. 
+Traceability: Preserve checkpointed state, HITL decisions, metrics, and tracing 
+across the workflow. 
+Delivery: Package, test, deploy, and demonstrate the platform reproducibly across 
+local and hosted environments 
+ 
+Multi-Agent Architecture to Implement 
+Capability Implementation Primary Responsibility 
+API + Worker 
+FastAPI, Redis, 
+background worker 
+Accept requests quickly and run long 
+agent workflows asynchronously. 
+ 
+4 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+Capability Implementation Primary Responsibility 
+Supervisor 
+LangGraph StateGraph + 
+checkpointing 
+Route state through guardrails, 
+specialist agents, HITL, and 
+finalization. 
+Support 
+CrewAI + MCP 
+order/catalog/ticket 
+tools 
+Handle operational support actions 
+with narrow tool access. 
+Knowledge 
+Chroma RAG + NetworkX 
+GraphRAG 
+Ground policy, product, customer, and 
+relationship answers. 
+Analytics 
+SQLDatabaseToolkit 
+pattern 
+Answer internal sales, inventory, and 
+margin questions. 
+Market 
+Intelligence 
+Plan -> research -> reflect 
+graph 
+Produce structured competitor and 
+market findings. 
+Safety 
+NeMo Guardrails + 
+Presidio + Guardrails AI 
+Block prompt injection, redact PII, 
+and validate output. 
+Observability 
+Prometheus/Grafana + 
+Phoenix + LangSmith 
+Measure system behavior and inspect 
+operational and LLM traces. 
+Cloud 
+Deployment 
+GitHub Actions + Amazon 
+ECR + Amazon 
+ECS/Fargate + SSM 
+Build, publish, configure, and deploy 
+the multi-container application 
+reproducibly on AWS. 
+ 
+Prerequisites 
+Requirement Purpose 
+Windows 10/11 
+Primary classroom environment used in the 
+commands below. 
+ 
+5 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+Python 3.12 
+Local backend and frontend virtual 
+environments. 
+VS Code 
+Edit source files, environment files, and run 
+terminals. 
+Git Clone, commit, and push the project to GitHub. 
+Docker Desktop + WSL 2 Run the complete multi-service stack. 
+OpenRouter API key 
+Live Claude-compatible model access used by 
+the agent paths. 
+LangSmith API key  Hosted LangChain/LangGraph tracing. 
+Cloudflare Securely exposes the local backend via HTTPS. 
+GitHub repository Runs the supplied CI/CD workflow. 
+ 
+Project Structure and Core Layers 
+Organize the solution into a backend, frontend, monitoring configuration, data assets, 
+and deployment files. The backend contains the API, supervisor and specialist agents, 
+RAG/GraphRAG modules, MCP servers and clients, guardrails, observability, scripts, 
+and the asynchronous worker. The frontend contains the Streamlit application and 
+pages for chat, approvals, analytics, and market intelligence. 
+Implementation Phases 
+• Repository and Shared Backend Foundation: Create the virtual environment, 
+dependencies, environment configuration, database layer, schemas, and LLM 
+client. 
+• Reproducible Seed / Retrieval Pipeline: Seed the database, ingest policy 
+documents, build GraphRAG data, train the intent router, and run preflight checks. 
+• Queue Service and FastAPI Boundary: Start Redis, add metrics/tracing, create 
+the FastAPI API, and verify health. 
+ 
+6 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+• Supervisor Runtime: Add live retrieval, guardrails, MCP servers/clients, 
+specialist agents, supervisor graph, and worker. 
+• Streamlit Frontend: Create the API client, styling, chat console, approval queue, 
+analytics, and market-intelligence pages. 
+• Evaluation and Reporting: Run RAGAS evaluation and operational observability 
+reports. 
+• Containerization and Observability: Build backend/frontend images and run 
+Prometheus, Grafana, Phoenix, and the full Compose stack. 
+• CI/CD and Hybrid Deployment: Validate through GitHub Actions, deploy 
+Streamlit Cloud, and expose FastAPI through Cloudflare Tunnel. 
+ 
+Step 1: Build the Shared Backend and Data Foundation 
+Create the backend environment, install dependencies, add .env and .gitignore, then 
+implement configuration, database, schemas, and the LLM client. Seed deterministic 
+sample data before starting live agent execution so local runs can be reproduced. 
+Step 2: Build Retrieval and Routing Assets 
+• Ingest approved policy documents into Chroma for RAG retrieval. 
+• Build a GraphRAG representation for customer, product, order, and return 
+relationships. 
+• Create the intent router and its training script so requests can be mapped to 
+specialist capabilities. 
+• Run preflight checks to confirm API keys, database data, Chroma assets, graph data, 
+and classifier assets are ready. 
+Step 3: Add the API, Queue, and Supervisor Runtime 
+• Start Redis and use FastAPI as the request boundary while a background worker 
+executes longer workflows. 
+• Add live RAG/GraphRAG retrieval, input rails, PII redaction, and output validation 
+before final responses. 
+ 
+7 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+• Expose narrow MCP order, catalog, and ticketing tools through persistent client 
+sessions. 
+• Implement state, nodes, specialist agents, the LangGraph supervisor, checkpointing, 
+and HITL approval for sensitive actions. 
+Step 4: Create the Employee Frontend 
+Build the Streamlit console only after the API and worker are functioning. The 
+frontend includes a chat console, approval queue, merchandising analytics view, and 
+market-intelligence page, with a shared API client and consistent styling. 
+Step 5: Add Evaluation, Containers, and Observability 
+• Run RAGAS evaluation and generate operational reporting. 
+• Containerize backend and frontend, then orchestrate the complete stack with Docker 
+Compose. 
+• Use Prometheus/Grafana for system metrics, Phoenix for self-hosted LLM traces, and 
+LangSmith for hosted LangChain/LangGraph traces. 
+Step 6: Validate and Deploy 
+• Use GitHub Actions to run continuous integration before deployment. 
+• Deploy the Streamlit frontend from GitHub to Streamlit Community Cloud. 
+• Expose the local FastAPI backend with a Cloudflare Quick Tunnel and add the HTTPS 
+URL to Streamlit secrets. 
+  
+  User Interface 
+Area What the learner demonstrates 
+Chat Console 
+Employee submits a request and sees the routed 
+specialist result. 
+Approval Queue 
+High-risk requests pause for role-aware human 
+review before execution. 
+ 
+8 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+Area What the learner demonstrates 
+Merchandising Analytics 
+Sales, inventory, and margin questions are 
+handled by the analytics path. 
+Market Intelligence 
+Competitor and market requests run through the 
+plan -> research -> reflect workflow. 
+ 
+Operational Outputs and Evidence 
+• FastAPI health response and successful asynchronous worker execution. 
+• RAG and GraphRAG answers grounded in the supplied policy and relationship data. 
+• Guardrail events, PII redaction, and validated outputs for unsafe or sensitive 
+requests. 
+• HITL decisions for refund or other high-risk workflows. 
+• Prometheus/Grafana dashboards plus Phoenix and LangSmith traces. 
+• GitHub Actions results, Streamlit Cloud deployment, and verified Cloudflare public 
+backend. 
+Demonstration and Testing 
+Create a complete demo showing: 
+• Reproducible project setup, generated runtime data, and successful preflight checks. 
+• FastAPI request submission with long-running work handled by the background 
+worker. 
+• Automatic routing through the Supervisor to support, knowledge, analytics, or 
+market-intelligence capabilities. 
+• Grounded responses using RAG/GraphRAG and narrow MCP tool access. 
+• Guardrails, PII redaction, output validation, and HITL approval behavior. 
+• Observability across system metrics and LLM traces. 
+• Containerized execution, CI validation, Streamlit Cloud deployment, and Cloudflare 
+tunnel connectivity. 
+ 
+9 
+ 
+© edureka and/or its affiliates. All rights reserved. 
+Conclusion 
+A complete CommerceOps AI capstone demonstrates the full operational chain rather 
+than only a working chat response: reproducible setup, generated data and retrieval 
+assets, FastAPI with asynchronous processing, routed specialist agents, governed tool 
+use, HITL approval, guardrails, observability, containerized execution, CI/CD 
+validation, and cloud deployment. The implementation is ready for demonstration 
+when the documented files and commands can reproduce the solution, the GitHub 
+Actions workflow can build and deploy the application, and the frontend, backend, 
+Redis, worker, and supporting services operate together successfully. 
