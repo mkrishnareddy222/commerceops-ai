@@ -1,9 +1,9 @@
-# render.yaml – Render Blueprint for CommerceOps AI
+# render.yaml - Render Blueprint for CommerceOps AI
 # Deploys the React frontend (Static Site) and FastAPI backend (Web Service).
 #
 # One-time setup on render.com:
 #   1. Fork or push this repo to GitHub.
-#   2. In Render dashboard → New → Blueprint → connect the repo.
+#   2. In Render dashboard -> New -> Blueprint -> connect the repo.
 #      Render reads this file and creates all services automatically.
 #   3. Set the secret environment variables listed under envVars with
 #      generateValue: false in the Render dashboard (they are marked
@@ -13,7 +13,7 @@
 
 services:
 
-  # ── FastAPI backend ──────────────────────────────────────────────────────
+  # FastAPI backend
   - type: web
     name: commerceops-backend
     runtime: python
@@ -28,31 +28,23 @@ services:
       --port $PORT
       --workers 1
 
-    # Render sets $PORT automatically; the app reads DATABASE_URL and
-    # REDIS_URL from env vars set below.
     healthCheckPath: /health
 
     envVars:
       - key: APP_ENV
         value: production
       - key: DATABASE_URL
-        # Render Postgres add-on or external; set in dashboard for production.
-        # Fallback to SQLite on the ephemeral disk for demonstration.
         value: sqlite:///./commerceops.db
       - key: REDIS_URL
-        # Set to a Render Redis URL or external Redis for production.
-        # Omit for demo – the app falls back to in-memory queuing.
         value: redis://localhost:6379/0
       - key: CORS_ORIGINS
-        # Must match the frontend static site URL once it is known.
-        # Update in the Render dashboard after the first deploy.
         value: https://commerceops-frontend.onrender.com
       - key: APP_SECRET
-        generateValue: true          # Render generates a random value
+        generateValue: true
       - key: JWT_SECRET
         generateValue: true
       - key: CREDENTIAL_MASTER_KEY_ID
-        value: local-development     # Replace with KMS key in production
+        value: local-development
       - key: LANGSMITH_TRACING
         value: "false"
       - key: LANGSMITH_API_KEY
@@ -62,7 +54,7 @@ services:
       - key: PHOENIX_COLLECTOR_ENDPOINT
         value: http://localhost:6006
       - key: GROQ_API_KEY
-        sync: false                  # Set in Render dashboard; never stored here
+        sync: false
       - key: ALLOW_SELF_APPROVAL
         value: "false"
       - key: AUTH_ACCESS_TOKEN_TTL_MINUTES
@@ -70,12 +62,11 @@ services:
       - key: AUTH_REFRESH_TOKEN_TTL_DAYS
         value: "7"
 
-  # ── React frontend (Static Site) ─────────────────────────────────────────
+  # React frontend (Static Site)
+  # Note: static sites do not support region or plan fields
   - type: web
     name: commerceops-frontend
     runtime: static
-    region: oregon
-    plan: free
 
     rootDir: frontend
     buildCommand: npm ci --ignore-scripts && npm run build
@@ -93,14 +84,10 @@ services:
         value: strict-origin-when-cross-origin
 
     routes:
-      # React SPA – fall back to index.html for client-side routing
       - type: rewrite
         source: /*
         destination: /index.html
 
     envVars:
-      # Injected at build time only. Must NOT contain secrets.
       - key: VITE_API_BASE_URL
-        # Replace with the deployed backend URL once known, e.g.:
-        # https://commerceops-backend.onrender.com
         value: https://commerceops-backend.onrender.com
