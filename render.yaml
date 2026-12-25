@@ -21,7 +21,11 @@ services:
     plan: free
 
     rootDir: backend
-    buildCommand: pip install --no-cache-dir -r requirements.txt
+    buildCommand: >
+      pip install --no-cache-dir -r requirements.txt &&
+      python scripts/seed_data.py &&
+      python scripts/build_rag.py &&
+      python scripts/build_graph.py
     startCommand: >
       uvicorn app.main:app
       --host 0.0.0.0
