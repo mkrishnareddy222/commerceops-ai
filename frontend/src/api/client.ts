@@ -68,7 +68,7 @@ class ApiClient {
   baseUrl: string
 
   constructor() {
-    this.baseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
+    this.baseUrl = import.meta.env.VITE_API_BASE_URL ?? 'https://commerceops-backend-mna0.onrender.com'
   }
 
   getAccessToken(): string | null {
